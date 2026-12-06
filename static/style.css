@@ -316,13 +316,19 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
     transition: opacity .35s ease, visibility .35s ease;
 }
 .site-lang-loader.visible { opacity: 1; visibility: visible; }
+/* Centers the logo and its orbiting ring on the same point - the ring is sized and
+   positioned off this wrapper (inset: negative = larger than the 64px mark), not off
+   the mark itself, so the mark's own pop/pulse transform doesn't drag the ring along
+   with it. */
+.site-lang-loader-mark-wrap { position: relative; width: 64px; height: 64px; }
 /* The brand mark itself (same image as .brand-mark/icon-512.png in the header) rather
    than a generic spinner or progress bar - pops in with a little overshoot, then
    settles into a slow breathing pulse for as long as the cover is up. Re-triggered
    (animation reset, see site-i18n.js) on every switch so it always plays from empty
    instead of possibly resuming mid-pulse on a fast repeat switch. */
 .site-lang-loader-mark {
-    width: 64px; height: 64px; border-radius: 22%;
+    position: absolute; inset: 0;
+    border-radius: 22%;
     background-image: url('/static/icon-512.png');
     background-size: cover; background-position: center;
     box-shadow: 0 10px 26px rgba(43,32,19,.16);
@@ -337,6 +343,28 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
     65% { transform: scale(1.1); opacity: 1; }
     100% { transform: scale(1); opacity: 1; }
 }
+/* A thin, soft-edged arc orbiting the mark, rather than a hard full-circle spinner -
+   conic-gradient fades the line in and out around the circle instead of starting/
+   ending abruptly, and the mask (full support across current browsers) cuts the
+   conic-gradient disc down to just a slim ring so nothing but that thin line is
+   visible. Sized off this wrapper (see .site-lang-loader-mark-wrap above), centered
+   on and noticeably larger than the 64px mark so it reads as orbiting it, not
+   touching/overlapping it. Only runs while .visible - the rule simply not matching
+   while hidden is what resets it to the start on every reopen, no JS reset needed
+   (unlike the mark's pop/pulse, which site-i18n.js does reset - see its comment). */
+.site-lang-loader-ring {
+    position: absolute; inset: -15px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg, transparent 230deg, var(--gold-dark) 315deg, var(--primary) 338deg, transparent 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
+    opacity: 0;
+}
+.site-lang-loader.visible .site-lang-loader-ring {
+    opacity: .85;
+    animation: site-lang-loader-spin 1.6s linear infinite;
+}
+@keyframes site-lang-loader-spin { to { transform: rotate(360deg); } }
 @keyframes site-lang-loader-pulse {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.08); }

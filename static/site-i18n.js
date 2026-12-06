@@ -5527,6 +5527,25 @@ document.addEventListener("DOMContentLoaded", () => {
     initLanguage();
 });
 
+// Hides the first-load cover shown by the inline script in templates/base.html (see
+// its own comment - it's skipped entirely on an hx-boosted in-app nav, only the
+// genuine first load of the tab sets window.__camiliusLoaderShownAt). "load" (not
+// DOMContentLoaded) so the cover stays up through images/fonts/etc, not just the
+// initial HTML - the whole point is covering that gap, not just the markup parse.
+// Held up for a minimum stretch the same way the picker switch itself is (and the
+// separate app/public-page loading overlays elsewhere in the codebase already are) -
+// without it, a fast/cached load would make the cover flash for a single frame
+// instead of reading as an intentional entrance.
+window.addEventListener("load", () => {
+    const shownAt = window.__camiliusLoaderShownAt;
+    if (!shownAt) return;
+    const loader = document.getElementById("site-lang-loader");
+    if (!loader || !loader.classList.contains("visible")) return;
+    const minVisibleMs = 450;
+    const remaining = minVisibleMs - (Date.now() - shownAt);
+    setTimeout(() => loader.classList.remove("visible"), Math.max(0, remaining));
+});
+
 // The main nav (_nav.html) is hx-boosted - clicking Conversations/Profile/Settings/
 // Subscription swaps htmx's default target (document.body's innerHTML) via AJAX instead
 // of a full page load, so DOMContentLoaded (which only fires once) never re-fires for

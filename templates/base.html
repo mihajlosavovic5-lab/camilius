@@ -473,8 +473,29 @@
      used everywhere else (.brand-mark/icon-512.png), popping in and giving a gentle
      pulse instead of a generic spinner or progress bar. -->
 <div id="site-lang-loader" class="site-lang-loader" aria-hidden="true">
-    <div class="site-lang-loader-mark"></div>
+    <div class="site-lang-loader-mark-wrap">
+        <div class="site-lang-loader-ring"></div>
+        <div class="site-lang-loader-mark"></div>
+    </div>
 </div>
+<script>
+// Shows the same cover+logo used for a language switch (site-i18n.js) for the page's
+// very first real load too, so there's something other than a blank/half-styled flash
+// while the page's own CSS/fonts/images are still coming in. Deliberately NOT done by
+// defaulting the div to .visible in the markup above - _nav.html's links are
+// hx-boosted (htmx.config swaps the whole <body>, see the htmx comment below), so that
+// markup (and this inline script) reappears on every in-app navigation too, not just a
+// real page load. The window.__camiliusLoaderShownAt guard below makes sure this only
+// ever fires once per tab - the loader only covers the genuine first load, never a
+// boosted nav swapping the page underneath it. Runs inline/synchronous (not deferred)
+// so it executes the moment the parser reaches it, as early as possible.
+(function () {
+    if (window.__camiliusLoaderShownAt) return;
+    window.__camiliusLoaderShownAt = Date.now();
+    var el = document.getElementById("site-lang-loader");
+    if (el) el.classList.add("visible");
+})();
+</script>
 
 <!-- Smart install banner (Faza 5) - a subtle top banner offering to install Camilius,
      shown only when: on an Android phone's regular browser (not the installed app
