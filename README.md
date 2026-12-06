@@ -1,5 +1,7 @@
 # Camilius
 
+**Live:** [app.ai-auto-reply-mail.com](https://app.ai-auto-reply-mail.com/)
+
 Describe your business — Camilius builds you a live website, complete with an AI agent that answers customer questions and books appointments, day or night.
 
 ## How it works
@@ -33,7 +35,7 @@ Actively developed solo project. Core flow — describe a business, get a genera
 
 ## Demo
 
-*(link to a live showcase page, or add a screenshot/short screen recording of the generation flow)*
+Try it live at **[app.ai-auto-reply-mail.com](https://app.ai-auto-reply-mail.com/)**.
 
 ---
 
