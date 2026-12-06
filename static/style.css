@@ -3592,7 +3592,6 @@ html { scroll-behavior: smooth; }
     margin-top: 6px; font-weight: 600; font-size: 14px; color: var(--primary);
     text-decoration: none;
 }
-.showcase-cta:hover { text-decoration: underline; }
 .lp-slider {
     position: relative; max-width: 640px; margin: 0 auto;
     --lp-slide-w: 84; /* percent; peek on each side = (100 - slide-w) / 2, computed in JS */
