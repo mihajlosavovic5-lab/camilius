@@ -3558,10 +3558,18 @@ html { scroll-behavior: smooth; }
    previous/next card peeks in on either side, dimmed - a visible "there's
    more, swipe/click" cue instead of a single card that looks like the only
    one. Same on mobile and desktop per request, just narrower overall. --- */
-/* Mini "browser window" preview of the actual showcase site - a scaled-down taste of
-   the real page's hero/about layout using that business's own theme colors (swatch[0
-   1 2], passed as inline styles from _landing_showcase_examples' themes.THEMES
-   lookup), not a screenshot (no image to keep in sync, never goes stale). */
+/* Mini "browser window" preview of the actual showcase site - a live iframe of the
+   real /showcase/<slug> page (same origin, so it's allowed through both the CSP's
+   frame-ancestors and X-Frame-Options: SAMEORIGIN set in app.py), not a screenshot or
+   an abstract color mockup - no image to keep in sync, never goes stale, and what a
+   visitor sees in the card is the actual page they're about to click into.
+   The iframe renders at a fixed, wide "design" viewport (SHOWCASE_FRAME_W/H in
+   landing.html's script) so the embedded page lays out like a real desktop visit
+   rather than squeezing into the card's own, much narrower width - then gets scaled
+   down with a plain CSS transform to actually fit the card, the scale factor computed
+   and kept in sync (incl. on resize) by that same script via --showcase-frame-scale.
+   pointer-events: none on the iframe below is what makes this a thumbnail and not a
+   nested interactive embed - every click/hover still lands on the surrounding <a>. */
 .showcase-card { display: flex; flex-direction: column; gap: 14px; }
 .showcase-preview { display: block; border-radius: calc(var(--radius) - 4px); overflow: hidden; }
 .showcase-window {
@@ -3575,13 +3583,22 @@ html { scroll-behavior: smooth; }
     padding: 9px 12px; background: rgba(0, 0, 0, .06);
 }
 .showcase-window-bar span { width: 8px; height: 8px; border-radius: 50%; background: rgba(0, 0, 0, .18); display: block; }
-.showcase-window-body { display: block; padding: 22px 18px 26px; position: relative; }
-.showcase-window-hero { display: block; height: 46px; border-radius: 8px; margin-bottom: 14px; opacity: .92; }
-.showcase-window-line { display: block; height: 8px; border-radius: 5px; margin-bottom: 8px; opacity: .35; }
-.showcase-window-chip {
-    position: absolute; right: 16px; bottom: 16px;
-    width: 26px; height: 26px; border-radius: 50%; opacity: .9;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, .18);
+.showcase-window-frame {
+    /* The iframe's fixed "design" viewport - MUST match SHOWCASE_FRAME_W/H in
+       landing.html's script exactly, that's what it scales the iframe down from. */
+    --showcase-frame-w: 1400;
+    --showcase-frame-h: 480;
+    --showcase-frame-scale: .3; /* overwritten per-card by landing.html's script once it
+                                   knows the card's real rendered width; this is just a
+                                   sane fallback so there's no flash of a giant iframe
+                                   before that first measurement runs. */
+    display: block; position: relative; overflow: hidden;
+    width: 100%; aspect-ratio: var(--showcase-frame-w) / var(--showcase-frame-h);
+}
+.showcase-window-frame iframe {
+    position: absolute; top: 0; left: 0; border: 0; pointer-events: none;
+    width: calc(var(--showcase-frame-w) * 1px); height: calc(var(--showcase-frame-h) * 1px);
+    transform: scale(var(--showcase-frame-scale)); transform-origin: top left;
 }
 .showcase-info { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
 .showcase-name { font-weight: 700; font-size: 17px; }

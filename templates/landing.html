@@ -122,11 +122,8 @@
                         <a class="showcase-preview" href="{{ example.url }}" target="_blank" rel="noopener">
                             <span class="showcase-window">
                                 <span class="showcase-window-bar"><span></span><span></span><span></span></span>
-                                <span class="showcase-window-body" style="background:{{ example.swatch[1] }};">
-                                    <span class="showcase-window-hero" style="background:{{ example.swatch[0] }};"></span>
-                                    <span class="showcase-window-line" style="width:72%; background:{{ example.swatch[2] }};"></span>
-                                    <span class="showcase-window-line" style="width:48%; background:{{ example.swatch[2] }};"></span>
-                                    <span class="showcase-window-chip" style="background:{{ example.swatch[0] }};"></span>
+                                <span class="showcase-window-frame" style="background:{{ example.swatch[1] }};">
+                                    <iframe src="{{ example.url }}" loading="lazy" tabindex="-1" title="" aria-hidden="true" scrolling="no"></iframe>
                                 </span>
                             </span>
                         </a>
@@ -609,6 +606,46 @@
         // Real slide i sits at track position i + CLONE_OFFSET (cloneSecondLast,
         // cloneLast lead the track ahead of it).
         var CLONE_OFFSET = 2;
+
+        // Scales each showcase card's iframe preview (see .showcase-window-frame in
+        // style.css - the iframe always renders at a fixed SHOWCASE_FRAME_W x -H
+        // "design" viewport so the embedded /showcase/<slug> page lays out like a
+        // real desktop visit instead of squeezing into the card's own much narrower
+        // width) down with a CSS transform to actually fit the card. Queried from
+        // trackChildren (not just slides) so the cloneNode'd copies above get their
+        // own scale set too, not just the real slides - otherwise the clones that
+        // peek in during the infinite-loop wrap would be stuck at the CSS fallback
+        // scale and look wrong-sized right when they're visible. Recomputed per card
+        // via ResizeObserver so it stays correct across responsive breakpoints and
+        // whenever the slider resizes the cards (window resize, orientation change,
+        // etc) - a one-time measurement would go stale the moment any of that
+        // happens. SHOWCASE_FRAME_W MUST match --showcase-frame-w in style.css.
+        var SHOWCASE_FRAME_W = 1400;
+        var showcaseFrames = [];
+        trackChildren.forEach(function (child) {
+            showcaseFrames = showcaseFrames.concat(Array.prototype.slice.call(child.querySelectorAll('.showcase-window-frame')));
+        });
+        if (showcaseFrames.length) {
+            var setShowcaseScale = function (frame) {
+                var scale = frame.clientWidth / SHOWCASE_FRAME_W;
+                if (scale > 0) frame.style.setProperty('--showcase-frame-scale', scale);
+            };
+            if ('ResizeObserver' in window) {
+                var showcaseObserver = new ResizeObserver(function (entries) {
+                    entries.forEach(function (entry) { setShowcaseScale(entry.target); });
+                });
+                showcaseFrames.forEach(function (frame) {
+                    setShowcaseScale(frame);
+                    showcaseObserver.observe(frame);
+                });
+            } else {
+                // No ResizeObserver (very old browser) - a one-time measurement plus
+                // a window-resize listener gets the same result, just without
+                // reacting to layout changes a resize alone wouldn't cause.
+                showcaseFrames.forEach(setShowcaseScale);
+                window.addEventListener('resize', function () { showcaseFrames.forEach(setShowcaseScale); });
+            }
+        }
 
         var dots = slides.map(function (_, i) {
             var dot = document.createElement('button');
