@@ -429,8 +429,11 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
         --menu-row-bg: var(--surface);
         --menu-row-border: var(--border);
         --header-scrolled-bg: rgba(21, 18, 14, .85);
-        --overlay-dim: rgba(5, 4, 2, .72);
-        --overlay-dim-soft: rgba(5, 4, 2, .6);
+        /* Per request: in dark theme the page should look exactly as dark after
+           opening the drawer/dropdown/etc as it did before - no visible dimming
+           at all, not even a stronger one. Fully transparent disables the scrim. */
+        --overlay-dim: rgba(0, 0, 0, 0);
+        --overlay-dim-soft: rgba(0, 0, 0, 0);
         --title-text: #f2b93f;
         --title-outline: rgba(0, 0, 0, .65);
     }
@@ -496,8 +499,10 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
     --menu-row-bg: var(--surface);
     --menu-row-border: var(--border);
     --header-scrolled-bg: rgba(21, 18, 14, .85);
-    --overlay-dim: rgba(5, 4, 2, .72);
-    --overlay-dim-soft: rgba(5, 4, 2, .6);
+    /* Per request: no visible dimming at all in dark theme when a drawer/dropdown
+       opens - the page should look exactly as dark as before. */
+    --overlay-dim: rgba(0, 0, 0, 0);
+    --overlay-dim-soft: rgba(0, 0, 0, 0);
     --title-text: #f2b93f;
     --title-outline: rgba(0, 0, 0, .65);
 }
