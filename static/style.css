@@ -558,6 +558,17 @@ html { scrollbar-gutter: stable; }
    element), so body doesn't need its own redundant copy of the rule. */
 html { overflow-x: hidden; }
 html, body { max-width: 100%; }
+/* html itself paints the themed background color (not just body). body switches to
+   position: fixed while the hamburger drawer/language picker/etc is open (see
+   body.lp-menu-open below) to lock background scroll - during that layout change the
+   browser has to repaint body's box from scratch, and for a moment there's nothing
+   painted behind it but html's own default canvas, which is white unless given a
+   color of its own. That shows up as exactly the flash the dark theme should never
+   have: the page briefly going white/light right as a menu opens, before settling
+   back to body's own (correct, dark) background. Matching --background here means
+   that gap, whenever it happens, is the same color as the rest of the page instead
+   of white, so nothing visible changes at all when a menu opens. */
+html { background: var(--background); }
 
 body {
     margin: 0;
