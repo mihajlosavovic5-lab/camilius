@@ -464,6 +464,16 @@
     </div>
 </div>
 
+<!-- Language-switch transition - a brief full-page cover that fades in, swaps every
+     data-i18n string underneath it (instant and otherwise jarring), then fades back
+     out - so picking a language reads as a small transition instead of the text just
+     snapping to a different language mid-glance. Same idea as the public-site demo's
+     own language toggle (a cover + a thin animated accent line), wired up in
+     site-i18n.js's picker click handler. -->
+<div id="site-lang-loader" class="site-lang-loader" aria-hidden="true">
+    <div class="site-lang-loader-line"></div>
+</div>
+
 <!-- Smart install banner (Faza 5) - a subtle top banner offering to install Camilius,
      shown only when: on an Android phone's regular browser (not the installed app
      itself, and not iOS/desktop - there's no iOS app and desktop already has its own

@@ -5429,6 +5429,36 @@ function initLanguage() {
     applyTranslations();
 }
 
+// Covers the page with #site-lang-loader (templates/base.html), swaps the language
+// while it's fully opaque, then uncovers it - so choosing a language in the dropdown
+// reads as a small transition instead of every data-i18n string on the page just
+// snapping to a different language mid-glance. Timings are tuned to the loader's own
+// .35s opacity transition (style.css): ~260ms covered-and-settling before the swap
+// happens underneath, then another ~200ms held fully covered before fading back out,
+// so the fade-in has time to finish before anything changes and the fade-out never
+// starts mid-swap. onCovered (optional) fires right when the swap happens, while the
+// page is still fully hidden behind the loader - the picker dropdown closes itself
+// there, so that close never shows on top of the old language for even a frame.
+function animateLanguageSwitch(code, onCovered) {
+    const loader = document.getElementById("site-lang-loader");
+    if (!loader) { setLanguage(code); if (onCovered) onCovered(); return; }
+    const line = loader.querySelector(".site-lang-loader-line");
+    if (line) {
+        // Restart the accent-line animation from empty every time, the same
+        // reset-via-reflow trick used elsewhere on the site for repeatable
+        // CSS-animation triggers (e.g. the save-success checkmark).
+        line.style.animation = "none";
+        void line.offsetHeight;
+        line.style.animation = "";
+    }
+    loader.classList.add("visible");
+    setTimeout(() => {
+        setLanguage(code);
+        if (onCovered) onCovered();
+        setTimeout(() => loader.classList.remove("visible"), 200);
+    }, 260);
+}
+
 function setupLanguagePicker() {
     const btn = document.getElementById("site-lang-select-btn");
     const modal = document.getElementById("site-lang-modal");
@@ -5474,8 +5504,11 @@ function setupLanguagePicker() {
         nameSpan.textContent = lang.name;
         row.append(flagImg, nameSpan);
         row.addEventListener("click", () => {
-            setLanguage(lang.code);
-            closePicker();
+            // Already showing this language - just close the dropdown, nothing to
+            // animate or re-apply (and no reason to flash the cover over a page that
+            // isn't about to change).
+            if (row.classList.contains("active")) { closePicker(); return; }
+            animateLanguageSwitch(lang.code, closePicker);
         });
         list.appendChild(row);
     });

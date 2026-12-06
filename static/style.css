@@ -302,6 +302,35 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
 .site-lang-option-btn.active { background: var(--primary-light); font-weight: 600; color: var(--primary-ink); }
 .site-lang-option-btn.active::after { content: "\2713"; font-size: 14px; font-weight: 700; color: var(--primary); flex-shrink: 0; }
 
+/* Language-switch transition cover (site-lang-loader) - fades over the page, the text
+   underneath swaps while it's fully opaque, then it fades back out. var(--background)
+   so it's always the same color as the page it's covering, in either theme - never a
+   wrong-theme flash like the dimming overlays used to be (see the overlay-dim fix
+   above). Sits above every other overlay/modal on the site (even one that happened to
+   be open mid-switch), hence the deliberately round, far-above-everything-else z-index. */
+.site-lang-loader {
+    position: fixed; inset: 0; z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--background);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .35s ease, visibility .35s ease;
+}
+.site-lang-loader.visible { opacity: 1; visibility: visible; }
+/* A thin accent line rather than a spinner - matches the gold-strip brand touch used
+   on the dropdown sheet itself (.site-lang-modal-sheet::before) instead of looking
+   like a generic loading spinner bolted onto the site. Re-triggered (animation reset,
+   see site-i18n.js) on every switch so it always plays from empty. */
+.site-lang-loader-line {
+    width: 80px; height: 2px; border-radius: 1px;
+    background: linear-gradient(90deg, var(--primary), var(--gold-dark));
+    transform: scaleX(0); transform-origin: center;
+}
+.site-lang-loader.visible .site-lang-loader-line { animation: site-lang-loader-expand .3s ease forwards; }
+@keyframes site-lang-loader-expand {
+    from { transform: scaleX(0); opacity: .5; }
+    to { transform: scaleX(1); opacity: 1; }
+}
+
 :root {
     --primary: #d69410;          /* deep amber - button fills (with white text) */
     --primary-dark: #b57d0c;     /* amber hover */
