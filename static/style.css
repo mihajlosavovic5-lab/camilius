@@ -322,26 +322,22 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
    with it. */
 .site-lang-loader-mark-wrap { position: relative; width: 64px; height: 64px; }
 /* The brand mark itself (same image as .brand-mark/icon-512.png in the header) rather
-   than a generic spinner or progress bar - pops in with a little overshoot, then
-   settles into a slow breathing pulse for as long as the cover is up. Re-triggered
-   (animation reset, see site-i18n.js) on every switch so it always plays from empty
-   instead of possibly resuming mid-pulse on a fast repeat switch. */
+   than a generic spinner or progress bar - appears fully formed the instant the cover
+   does (no pop/scale-in entrance - that read as the mark itself "loading", which is
+   exactly the impression this is meant to avoid now that the image is preloaded in
+   <head> and ready before the cover can ever show), then settles into a slow breathing
+   pulse for as long as the cover is up. The pulse is re-triggered (animation reset, see
+   site-i18n.js) on every switch so it always restarts from the same point instead of
+   possibly resuming mid-cycle on a fast repeat switch. */
 .site-lang-loader-mark {
     position: absolute; inset: 0;
     border-radius: 22%;
     background-image: url('/static/icon-512.png');
     background-size: cover; background-position: center;
     box-shadow: 0 10px 26px rgba(43,32,19,.16);
-    transform: scale(.55); opacity: 0;
 }
 .site-lang-loader.visible .site-lang-loader-mark {
-    animation: site-lang-loader-pop .45s cubic-bezier(.22,.9,.32,1.3) forwards,
-               site-lang-loader-pulse 1.1s ease-in-out .45s infinite;
-}
-@keyframes site-lang-loader-pop {
-    0% { transform: scale(.55); opacity: 0; }
-    65% { transform: scale(1.1); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
+    animation: site-lang-loader-pulse 1.1s ease-in-out infinite;
 }
 /* A thin, soft-edged arc orbiting the mark, rather than a hard full-circle spinner -
    conic-gradient fades the line in and out around the circle instead of starting/

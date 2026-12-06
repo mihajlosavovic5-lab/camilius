@@ -105,6 +105,15 @@
     <link rel="preload" href="{{ url_for('static', filename='fonts/inter-cyrillic.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ url_for('static', filename='fonts/lora-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ url_for('static', filename='fonts/lora-cyrillic.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <!-- Same reasoning as the font preloads above, for the brand mark: the first-load
+         cover (#site-lang-loader below) and the nav's own .brand-mark both paint this
+         PNG the instant the page opens, via a CSS background-image - which the browser
+         would otherwise only discover once it parses style.css, after everything else
+         already requested (fonts, the stylesheet itself) has a head start. That delay
+         is exactly what showed up as the mark "popping in" a beat after the loader
+         cover itself appeared. fetchpriority="high" also puts it ahead of the fonts
+         in the request queue, since (unlike them) it's needed for the very first paint. -->
+    <link rel="preload" href="{{ url_for('static', filename='icon-512.png') }}" as="image" fetchpriority="high">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ static_versions['style.css'] }}">
     <!-- htmx (vendored, not CDN-loaded - see static/htmx.min.js) powers hx-boost on the
          main nav (see _nav.html): clicking Conversations/Profile/Settings/Subscription

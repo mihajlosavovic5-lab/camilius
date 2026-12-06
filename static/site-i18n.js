@@ -5568,11 +5568,13 @@ function animateLanguageSwitch(code, onCovered) {
     if (!loader) { setLanguage(code); if (onCovered) onCovered(); return; }
     const mark = loader.querySelector(".site-lang-loader-mark");
     if (mark) {
-        // Restart the pop-in/pulse animation from empty every time, the same
+        // Restart the breathing-pulse animation from its start every time, the same
         // reset-via-reflow trick used elsewhere on the site for repeatable
         // CSS-animation triggers (e.g. the save-success checkmark) - otherwise a
-        // fast repeat switch would resume the pulse mid-cycle instead of popping
-        // in fresh again. The ring itself needs no such reset - its animation only
+        // fast repeat switch would resume the pulse mid-cycle instead of restarting
+        // it cleanly. The mark itself needs no entrance animation (see the CSS
+        // comment on .site-lang-loader-mark - it's meant to look already there, not
+        // loading in), and the ring needs no such reset either - its animation only
         // exists while .visible is present (see the CSS rule), so removing .visible
         // below already fully clears it for next time.
         mark.style.animation = "none";
