@@ -360,9 +360,14 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
     mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px));
     opacity: 0;
 }
+/* Duration MUST match SITE_LANG_LOADER_LAP_MS in site-i18n.js exactly - both the
+   language swap and the first-load reveal are gated on this ring completing one full
+   360deg turn, not on an arbitrary delay, so the two have to agree on how long that
+   takes. infinite (not a single iteration) so it keeps turning smoothly through the
+   brief hold-then-fade-out after that first lap, instead of visibly freezing. */
 .site-lang-loader.visible .site-lang-loader-ring {
     opacity: .85;
-    animation: site-lang-loader-spin 1.6s linear infinite;
+    animation: site-lang-loader-spin 1s linear infinite;
 }
 @keyframes site-lang-loader-spin { to { transform: rotate(360deg); } }
 @keyframes site-lang-loader-pulse {

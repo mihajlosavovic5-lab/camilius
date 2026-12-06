@@ -5429,16 +5429,23 @@ function initLanguage() {
     applyTranslations();
 }
 
+// How long the ring around the logo (.site-lang-loader-ring, style.css) takes for one
+// full 360 deg turn - MUST match that rule's animation-duration exactly. Both the
+// language-swap gate below and the first-page-load gate (window "load" handler
+// further down) wait out this exact duration, so neither one ever changes what's on
+// screen before the ring has visibly completed a full circle - the swap/reveal is
+// gated on the ring's own lap, not on an arbitrary fixed delay.
+const SITE_LANG_LOADER_LAP_MS = 1000;
+
 // Covers the page with #site-lang-loader (templates/base.html), swaps the language
 // while it's fully opaque, then uncovers it - so choosing a language in the dropdown
 // reads as a small transition instead of every data-i18n string on the page just
-// snapping to a different language mid-glance. Timings are tuned to the loader's own
-// .35s opacity transition (style.css): ~260ms covered-and-settling before the swap
-// happens underneath, then another ~200ms held fully covered before fading back out,
-// so the fade-in has time to finish before anything changes and the fade-out never
-// starts mid-swap. onCovered (optional) fires right when the swap happens, while the
-// page is still fully hidden behind the loader - the picker dropdown closes itself
-// there, so that close never shows on top of the old language for even a frame.
+// snapping to a different language mid-glance. The swap happens only once the ring has
+// completed one full lap (SITE_LANG_LOADER_LAP_MS above), then it's held fully covered
+// for another ~200ms before fading back out, so the fade-out never starts mid-swap.
+// onCovered (optional) fires right when the swap happens, while the page is still
+// fully hidden behind the loader - the picker dropdown closes itself there, so that
+// close never shows on top of the old language for even a frame.
 function animateLanguageSwitch(code, onCovered) {
     const loader = document.getElementById("site-lang-loader");
     if (!loader) { setLanguage(code); if (onCovered) onCovered(); return; }
@@ -5448,7 +5455,9 @@ function animateLanguageSwitch(code, onCovered) {
         // reset-via-reflow trick used elsewhere on the site for repeatable
         // CSS-animation triggers (e.g. the save-success checkmark) - otherwise a
         // fast repeat switch would resume the pulse mid-cycle instead of popping
-        // in fresh again.
+        // in fresh again. The ring itself needs no such reset - its animation only
+        // exists while .visible is present (see the CSS rule), so removing .visible
+        // below already fully clears it for next time.
         mark.style.animation = "none";
         void mark.offsetHeight;
         mark.style.animation = "";
@@ -5458,7 +5467,7 @@ function animateLanguageSwitch(code, onCovered) {
         setLanguage(code);
         if (onCovered) onCovered();
         setTimeout(() => loader.classList.remove("visible"), 200);
-    }, 260);
+    }, SITE_LANG_LOADER_LAP_MS);
 }
 
 function setupLanguagePicker() {
@@ -5532,17 +5541,17 @@ document.addEventListener("DOMContentLoaded", () => {
 // genuine first load of the tab sets window.__camiliusLoaderShownAt). "load" (not
 // DOMContentLoaded) so the cover stays up through images/fonts/etc, not just the
 // initial HTML - the whole point is covering that gap, not just the markup parse.
-// Held up for a minimum stretch the same way the picker switch itself is (and the
-// separate app/public-page loading overlays elsewhere in the codebase already are) -
-// without it, a fast/cached load would make the cover flash for a single frame
-// instead of reading as an intentional entrance.
+// Gated on the ring having completed one full lap (SITE_LANG_LOADER_LAP_MS, defined
+// above next to animateLanguageSwitch - same gate, same reasoning: the page is never
+// revealed mid-spin, only once the ring has visibly closed its circle) rather than an
+// arbitrary minimum - if the real load finishes first, this still waits out the lap;
+// if the lap finishes first, this waits out the real load instead.
 window.addEventListener("load", () => {
     const shownAt = window.__camiliusLoaderShownAt;
     if (!shownAt) return;
     const loader = document.getElementById("site-lang-loader");
     if (!loader || !loader.classList.contains("visible")) return;
-    const minVisibleMs = 450;
-    const remaining = minVisibleMs - (Date.now() - shownAt);
+    const remaining = SITE_LANG_LOADER_LAP_MS - (Date.now() - shownAt);
     setTimeout(() => loader.classList.remove("visible"), Math.max(0, remaining));
 });
 
