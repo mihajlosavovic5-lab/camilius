@@ -316,19 +316,30 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
     transition: opacity .35s ease, visibility .35s ease;
 }
 .site-lang-loader.visible { opacity: 1; visibility: visible; }
-/* A thin accent line rather than a spinner - matches the gold-strip brand touch used
-   on the dropdown sheet itself (.site-lang-modal-sheet::before) instead of looking
-   like a generic loading spinner bolted onto the site. Re-triggered (animation reset,
-   see site-i18n.js) on every switch so it always plays from empty. */
-.site-lang-loader-line {
-    width: 80px; height: 2px; border-radius: 1px;
-    background: linear-gradient(90deg, var(--primary), var(--gold-dark));
-    transform: scaleX(0); transform-origin: center;
+/* The brand mark itself (same image as .brand-mark/icon-512.png in the header) rather
+   than a generic spinner or progress bar - pops in with a little overshoot, then
+   settles into a slow breathing pulse for as long as the cover is up. Re-triggered
+   (animation reset, see site-i18n.js) on every switch so it always plays from empty
+   instead of possibly resuming mid-pulse on a fast repeat switch. */
+.site-lang-loader-mark {
+    width: 64px; height: 64px; border-radius: 22%;
+    background-image: url('/static/icon-512.png');
+    background-size: cover; background-position: center;
+    box-shadow: 0 10px 26px rgba(43,32,19,.16);
+    transform: scale(.55); opacity: 0;
 }
-.site-lang-loader.visible .site-lang-loader-line { animation: site-lang-loader-expand .3s ease forwards; }
-@keyframes site-lang-loader-expand {
-    from { transform: scaleX(0); opacity: .5; }
-    to { transform: scaleX(1); opacity: 1; }
+.site-lang-loader.visible .site-lang-loader-mark {
+    animation: site-lang-loader-pop .45s cubic-bezier(.22,.9,.32,1.3) forwards,
+               site-lang-loader-pulse 1.1s ease-in-out .45s infinite;
+}
+@keyframes site-lang-loader-pop {
+    0% { transform: scale(.55); opacity: 0; }
+    65% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+@keyframes site-lang-loader-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
 }
 
 :root {

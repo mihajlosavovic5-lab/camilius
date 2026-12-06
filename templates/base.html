@@ -468,10 +468,12 @@
      data-i18n string underneath it (instant and otherwise jarring), then fades back
      out - so picking a language reads as a small transition instead of the text just
      snapping to a different language mid-glance. Same idea as the public-site demo's
-     own language toggle (a cover + a thin animated accent line), wired up in
-     site-i18n.js's picker click handler. -->
+     own language toggle (a cover with a bit of motion on it while it holds), wired up
+     in site-i18n.js's picker click handler - the mark itself is the same brand logo
+     used everywhere else (.brand-mark/icon-512.png), popping in and giving a gentle
+     pulse instead of a generic spinner or progress bar. -->
 <div id="site-lang-loader" class="site-lang-loader" aria-hidden="true">
-    <div class="site-lang-loader-line"></div>
+    <div class="site-lang-loader-mark"></div>
 </div>
 
 <!-- Smart install banner (Faza 5) - a subtle top banner offering to install Camilius,

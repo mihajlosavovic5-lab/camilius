@@ -5442,14 +5442,16 @@ function initLanguage() {
 function animateLanguageSwitch(code, onCovered) {
     const loader = document.getElementById("site-lang-loader");
     if (!loader) { setLanguage(code); if (onCovered) onCovered(); return; }
-    const line = loader.querySelector(".site-lang-loader-line");
-    if (line) {
-        // Restart the accent-line animation from empty every time, the same
+    const mark = loader.querySelector(".site-lang-loader-mark");
+    if (mark) {
+        // Restart the pop-in/pulse animation from empty every time, the same
         // reset-via-reflow trick used elsewhere on the site for repeatable
-        // CSS-animation triggers (e.g. the save-success checkmark).
-        line.style.animation = "none";
-        void line.offsetHeight;
-        line.style.animation = "";
+        // CSS-animation triggers (e.g. the save-success checkmark) - otherwise a
+        // fast repeat switch would resume the pulse mid-cycle instead of popping
+        // in fresh again.
+        mark.style.animation = "none";
+        void mark.offsetHeight;
+        mark.style.animation = "";
     }
     loader.classList.add("visible");
     setTimeout(() => {
