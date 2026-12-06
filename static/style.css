@@ -242,7 +242,7 @@ body.landing .site-lang-select-btn:hover { transform: translateY(-50%) scale(1.0
 
 .site-lang-modal { position: fixed; inset: 0; z-index: 1002; visibility: hidden; pointer-events: none; }
 .site-lang-modal.open { visibility: visible; pointer-events: auto; }
-.site-lang-modal-backdrop { position: absolute; inset: 0; background: rgba(20,15,8,.32); opacity: 0; transition: opacity .2s ease; }
+.site-lang-modal-backdrop { position: absolute; inset: 0; background: var(--overlay-dim-soft); opacity: 0; transition: opacity .2s ease; }
 .site-lang-modal.open .site-lang-modal-backdrop { opacity: 1; }
 /* Scroll lock while the language dropdown is open - same pattern as the landing
    page's hamburger drawer (body.lp-menu-open above): static/site-i18n.js sets
@@ -357,6 +357,15 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
        header stayed a bright white frosted bar over an otherwise dark page after
        scrolling. Themed like every other color here instead. */
     --header-scrolled-bg: rgba(255, 255, 255, .85);
+    /* Dim-the-page overlay shared by every modal/drawer backdrop (hamburger drawer,
+       language picker, support widget, confirm/option/field-edit modals, the save-
+       success overlay). Was hardcoded rgba(20,15,8,.42)/.32 everywhere, tuned for
+       dimming a LIGHT page - over the dark theme's bright near-white hero heading
+       that same low opacity barely dims the text at all, so it read as a light-gray
+       wash instead of a dimmed page (see the dark-theme override below, where both
+       go much darker/more opaque for the same visual effect in reverse). */
+    --overlay-dim: rgba(20, 15, 8, .42);
+    --overlay-dim-soft: rgba(20, 15, 8, .32);
     /* Falls back to the OS system font for any character Inter's/Lora's self-hosted
        subsets above don't cover (CJK, Greek, Vietnamese, ...) - see the
        @font-face blocks at the top of this file. */
@@ -420,6 +429,8 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
         --menu-row-bg: var(--surface);
         --menu-row-border: var(--border);
         --header-scrolled-bg: rgba(21, 18, 14, .85);
+        --overlay-dim: rgba(5, 4, 2, .72);
+        --overlay-dim-soft: rgba(5, 4, 2, .6);
         --title-text: #f2b93f;
         --title-outline: rgba(0, 0, 0, .65);
     }
@@ -485,6 +496,8 @@ body.option-modal-open { position: fixed; left: 0; right: 0; width: 100%; overfl
     --menu-row-bg: var(--surface);
     --menu-row-border: var(--border);
     --header-scrolled-bg: rgba(21, 18, 14, .85);
+    --overlay-dim: rgba(5, 4, 2, .72);
+    --overlay-dim-soft: rgba(5, 4, 2, .6);
     --title-text: #f2b93f;
     --title-outline: rgba(0, 0, 0, .65);
 }
@@ -777,7 +790,7 @@ body.app .site-lang-select-btn { position: fixed; top: calc(14px + var(--install
 /* Backdrop dims the page while the drawer is open - tapping it (or the delegated
    listener's "outside the sheet" fallback in base.html) closes the drawer. */
 .nav-menu-backdrop {
-    position: fixed; inset: 0; z-index: 1001; background: rgba(20,15,8,.42);
+    position: fixed; inset: 0; z-index: 1001; background: var(--overlay-dim);
     opacity: 0; pointer-events: none; transition: opacity .3s ease;
 }
 .nav-menu-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -1201,7 +1214,7 @@ input[readonly].tap-to-edit-field:hover, textarea[readonly].tap-to-edit-field:ho
 .save-success-overlay {
     position: fixed; inset: 0; z-index: 1050;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(20,15,8,.42);
+    background: var(--overlay-dim);
     opacity: 0; pointer-events: none;
     transition: opacity .25s ease;
 }
@@ -1240,7 +1253,7 @@ input[readonly].tap-to-edit-field:hover, textarea[readonly].tap-to-edit-field:ho
 }
 .confirm-modal.open { visibility: visible; pointer-events: auto; }
 .confirm-modal-backdrop {
-    position: absolute; inset: 0; background: rgba(20,15,8,.42);
+    position: absolute; inset: 0; background: var(--overlay-dim);
     opacity: 0; transition: opacity .2s ease;
 }
 .confirm-modal.open .confirm-modal-backdrop { opacity: 1; }
@@ -1272,7 +1285,7 @@ input[readonly].tap-to-edit-field:hover, textarea[readonly].tap-to-edit-field:ho
 }
 .option-modal.open { visibility: visible; pointer-events: auto; }
 .option-modal-backdrop {
-    position: absolute; inset: 0; background: rgba(20,15,8,.42);
+    position: absolute; inset: 0; background: var(--overlay-dim);
     opacity: 0; transition: opacity .2s ease;
 }
 .option-modal.open .option-modal-backdrop { opacity: 1; }
@@ -1338,7 +1351,7 @@ input[readonly].tap-to-edit-field:hover, textarea[readonly].tap-to-edit-field:ho
 }
 .field-edit-modal.open { visibility: visible; pointer-events: auto; }
 .field-edit-modal-backdrop {
-    position: absolute; inset: 0; background: rgba(20,15,8,.42);
+    position: absolute; inset: 0; background: var(--overlay-dim);
     opacity: 0; transition: opacity .2s ease;
 }
 .field-edit-modal.open .field-edit-modal-backdrop { opacity: 1; }
@@ -2693,7 +2706,7 @@ body.auth {
    hamburger button, brand logo, and language picker all dim along with the
    rest of the page instead of poking out above the backdrop. */
 .support-widget-backdrop {
-    position: fixed; inset: 0; z-index: 1040; background: rgba(20,15,8,.42);
+    position: fixed; inset: 0; z-index: 1040; background: var(--overlay-dim);
     opacity: 0; pointer-events: none; transition: opacity .3s ease;
 }
 .support-widget-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -3220,7 +3233,7 @@ body.lp-menu-open .support-widget {
 .lp-menu-modal { position: fixed; top: var(--install-banner-h); right: 0; bottom: 0; left: 0; z-index: 1002; visibility: hidden; pointer-events: none; }
 .lp-menu-modal.open { visibility: visible; pointer-events: auto; }
 .lp-menu-modal-backdrop {
-    position: absolute; inset: 0; background: rgba(20,15,8,.42);
+    position: absolute; inset: 0; background: var(--overlay-dim);
     /* No backdrop-filter here on purpose - it used to blur(4px), but that (plus the
        sheet's own blur below) left a stale seam-line artifact across the header/hero
        boundary after switching browser tabs away and back while the drawer was open
