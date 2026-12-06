@@ -653,10 +653,15 @@
         // page's own subresources the moment it does start, so the page's own window
         // "load" event (site-i18n.js's first-load cover waits on exactly that) wound
         // up stalled for several extra seconds behind 8+ full showcase pages each
-        // loading their own CSS/JS/fonts - even though every one of them was still
-        // below the fold at that point. Assigning src ourselves, only once a card is
-        // actually scrolled near (rootMargin below), keeps every one of these fully
-        // out of the load graph until well after the real page has already loaded.
+        // loading their own CSS/JS/fonts.
+        // Setting all this up only AFTER window "load" (not here, on DOMContentLoaded
+        // like the rest of this slider init) is the actual fix, not just the manual
+        // src assignment below - an IntersectionObserver set up this early sees the
+        // slider already inside its rootMargin on a short page and fires almost
+        // immediately, which is itself still before "load" most of the time, so the
+        // very first assigned src would have gone right back to stalling it. Once
+        // "load" has already fired, nothing started afterward can delay it further -
+        // it's a one-time event - so the observer is safe the moment real load ends.
         var showcaseIframes = [];
         trackChildren.forEach(function (child) {
             showcaseIframes = showcaseIframes.concat(Array.prototype.slice.call(child.querySelectorAll('.showcase-window-frame iframe[data-showcase-src]')));
@@ -666,22 +671,26 @@
                 iframe.src = iframe.getAttribute('data-showcase-src');
                 iframe.removeAttribute('data-showcase-src');
             };
-            if ('IntersectionObserver' in window) {
-                var showcaseSrcObserver = new IntersectionObserver(function (entries, obs) {
-                    entries.forEach(function (entry) {
-                        if (!entry.isIntersecting) return;
-                        startShowcaseIframe(entry.target);
-                        obs.unobserve(entry.target);
-                    });
-                }, { rootMargin: '600px 0px' });
-                showcaseIframes.forEach(function (iframe) { showcaseSrcObserver.observe(iframe); });
-            } else {
-                // No IntersectionObserver (very old browser) - no good manual-
-                // scroll-position fallback is worth the complexity here, so just
-                // load them all; this section is small enough (8 cards) that it's
-                // not a catastrophic cost even done eagerly.
-                showcaseIframes.forEach(startShowcaseIframe);
-            }
+            var armShowcaseIframes = function () {
+                if ('IntersectionObserver' in window) {
+                    var showcaseSrcObserver = new IntersectionObserver(function (entries, obs) {
+                        entries.forEach(function (entry) {
+                            if (!entry.isIntersecting) return;
+                            startShowcaseIframe(entry.target);
+                            obs.unobserve(entry.target);
+                        });
+                    }, { rootMargin: '600px 0px' });
+                    showcaseIframes.forEach(function (iframe) { showcaseSrcObserver.observe(iframe); });
+                } else {
+                    // No IntersectionObserver (very old browser) - no good manual-
+                    // scroll-position fallback is worth the complexity here, so just
+                    // load them all; this section is small enough (8 cards) that
+                    // it's not a catastrophic cost even done eagerly.
+                    showcaseIframes.forEach(startShowcaseIframe);
+                }
+            };
+            if (document.readyState === 'complete') armShowcaseIframes();
+            else window.addEventListener('load', armShowcaseIframes);
         }
 
         var dots = slides.map(function (_, i) {
